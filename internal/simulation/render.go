@@ -32,7 +32,7 @@ func (env *Environment) render() {
 	var line bytes.Buffer
 
 	for i, p := range clone {
-		line.WriteString(p.Show())
+		line.WriteString(p.t.Show())
 
 		if (i+1)%env.w == 0 {
 			lines = append(lines, line.String())

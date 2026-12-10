@@ -9,10 +9,10 @@ import (
 	"golang.org/x/term"
 )
 
-// TODO: add env.size
 type Environment struct {
 	// term window size
 	w, h int
+	size int
 
 	grid []piece
 
@@ -22,7 +22,7 @@ type Environment struct {
 
 	// absolute position. Used to spawn a new piece on it
 	spawn   int
-	spawn_t piece
+	spawn_t piece_t
 
 	// simulation update rate
 	rate int
@@ -69,6 +69,8 @@ func Init() *Environment {
 		w: w,
 		h: h,
 
+		size: w * h,
+
 		state: state,
 		fdin:  fdin,
 
@@ -93,7 +95,8 @@ func (env *Environment) fillEmpty() {
 	size := env.w * env.h
 	_empty := make([]piece, size)
 	for i := range size {
-		_empty[i] = empty
+		_empty[i].t = empty
+		_empty[i].dir = none
 	}
 
 	env.grid = _empty

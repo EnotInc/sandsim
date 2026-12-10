@@ -15,88 +15,52 @@ func (env *Environment) beginSim() {
 	}
 }
 
-func (env *Environment) sim() {
+func (env *Environment) spawn_piece() {
 	if env.spawn != NotFill {
 		switch env.spawn_t {
 		case eraser:
-			env.grid[env.spawn] = empty
+			env.grid[env.spawn].t = empty
 		default:
-			if env.grid[env.spawn] == empty {
-				env.grid[env.spawn] = env.spawn_t
+			if env.grid[env.spawn].t == empty {
+				env.grid[env.spawn].t = env.spawn_t
 			}
 		}
 	}
 
-	size := env.w * env.h
+}
 
-	for i := size - 1; i >= 0; i -= 1 {
+func (env *Environment) reset_grid() {
+	for i := range env.grid {
+		env.grid[i].moved = false
+		if env.grid[i].t != water {
+			env.grid[i].dir = none
+		}
+	}
+}
+
+func (env *Environment) sim() {
+	env.spawn_piece()
+
+	for i := env.size - 1; i >= 0; i -= 1 {
 		p := env.grid[i]
 
-		below := i + env.w
-
-		switch p {
-		default:
+		if p.moved {
 			continue
+		}
 
+		switch p.t {
 		case sand:
-			if below >= size { // out of bounds
-				continue
-			}
-
-			// sand will say on solid blocks due to this if statement
-			if env.grid[below] == solid {
-				continue
-			}
-
-			if env.grid[below] == empty {
-				env.grid[i] = empty
-				env.grid[below] = env.spawn_t
-				continue
-			}
-
-			// if there is an empty space on a line below
-			if below%env.w != 0 && env.grid[below-1] == empty {
-				env.grid[i] = empty
-				env.grid[below-1] = env.spawn_t
-				continue
-			}
-
-			// if there is an empty space on a line below
-			if below%env.w != env.w-1 && env.grid[below+1] == empty {
-				env.grid[i] = empty
-				env.grid[below+1] = env.spawn_t
-				continue
-			}
+			env.fall_down(i)
+			env.fall_left(i)
+			env.fall_right(i)
 
 		case water:
-			if below >= size { // out of bounds
-				continue
-			}
-
-			// sand will say on solid blocks due to this if statement
-			if env.grid[below] == solid {
-				continue
-			}
-
-			if env.grid[below] == empty {
-				env.grid[i] = empty
-				env.grid[below] = env.spawn_t
-				continue
-			}
-
-			// if there is an empty space on a line below
-			if below%env.w != 0 && env.grid[below-1] == empty {
-				env.grid[i] = empty
-				env.grid[below-1] = env.spawn_t
-				continue
-			}
-
-			// if there is an empty space on a line below
-			if below%env.w != env.w-1 && env.grid[below+1] == empty {
-				env.grid[i] = empty
-				env.grid[below+1] = env.spawn_t
-				continue
-			}
+			env.fall_down(i)
+			env.fall_left(i)
+			env.fall_right(i)
+			env.slide_sideways(i)
 		}
 	}
+
+	env.reset_grid()
 }

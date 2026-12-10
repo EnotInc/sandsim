@@ -2,10 +2,25 @@ package simulation
 
 const NotFill = -1
 
-type piece int
+type direction int
 
 const (
-	_ piece = iota
+	none  direction = 0
+	left  direction = -1
+	right direction = 1
+)
+
+type piece struct {
+	t   piece_t
+	dir direction
+
+	moved bool
+}
+
+type piece_t int
+
+const (
+	_ piece_t = iota
 
 	empty
 	sand
@@ -17,7 +32,7 @@ const (
 )
 
 // TODO: move to ascii package
-var pieceView = map[piece]string{
+var pieceView = map[piece_t]string{
 	empty: " ",
 	sand:  "*",
 	water: "@",
@@ -25,7 +40,7 @@ var pieceView = map[piece]string{
 }
 
 // TODO: move to ascii package
-var pieceName = map[piece]string{
+var pieceName = map[piece_t]string{
 	empty:  "empty",
 	solid:  "solid",
 	sand:   "sand",
@@ -34,8 +49,8 @@ var pieceName = map[piece]string{
 }
 
 // return the symbol of the piece
-func (p *piece) Show() string {
-	if view, ok := pieceView[*p]; ok {
+func (pt *piece_t) Show() string {
+	if view, ok := pieceView[*pt]; ok {
 		return view
 	}
 
@@ -43,8 +58,8 @@ func (p *piece) Show() string {
 }
 
 // return the name of the piece
-func (p *piece) String() string {
-	if name, ok := pieceName[*p]; ok {
+func (pt *piece_t) String() string {
+	if name, ok := pieceName[*pt]; ok {
 		return name
 	}
 
