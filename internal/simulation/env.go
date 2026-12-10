@@ -9,6 +9,7 @@ import (
 	"golang.org/x/term"
 )
 
+// TODO: add env.size
 type Environment struct {
 	// term window size
 	w, h int

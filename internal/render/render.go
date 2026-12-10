@@ -31,6 +31,8 @@ func paint(out *bytes.Buffer, line string) {
 		out.WriteString(ascii.Yellow)
 	case '#':
 		out.WriteString(ascii.Black)
+	case '@':
+		out.WriteString(ascii.Blue)
 	}
 
 	out.WriteString(line)

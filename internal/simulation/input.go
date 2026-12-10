@@ -48,8 +48,10 @@ func (env *Environment) readInput(buffer []byte) {
 
 		// fixing mouse ofset in terminal
 		// for some reason starting point is 1:1
-		if x > 0 { // guard just in case
-			x -= 1
+		x -= 1
+		pos := x + y*env.w
+		if pos >= env.w*env.h {
+			return
 		}
 
 		env.mu.Lock()

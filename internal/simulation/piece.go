@@ -9,40 +9,46 @@ const (
 
 	empty
 	sand
+	water
 	solid
 	eraser
 
 	pieceAmount
 )
 
+// TODO: move to ascii package
+var pieceView = map[piece]string{
+	empty: " ",
+	sand:  "*",
+	water: "@",
+	solid: "#",
+}
+
+// TODO: move to ascii package
+var pieceName = map[piece]string{
+	empty:  "empty",
+	solid:  "solid",
+	sand:   "sand",
+	water:  "water",
+	eraser: "eraser",
+}
+
 // return the symbol of the piece
 func (p *piece) Show() string {
-	switch *p {
-	case empty:
-		return " "
-	case sand:
-		return "*"
-	case solid:
-		return "#"
-	default:
-		return ""
+	if view, ok := pieceView[*p]; ok {
+		return view
 	}
+
+	return ""
 }
 
 // return the name of the piece
 func (p *piece) String() string {
-	switch *p {
-	case empty:
-		return "empty"
-	case sand:
-		return "sand"
-	case solid:
-		return "solid"
-	case eraser:
-		return "eraser"
-	default:
-		return ""
+	if name, ok := pieceName[*p]; ok {
+		return name
 	}
+
+	return "unknown"
 }
 
 func (env *Environment) nextPiece() {
