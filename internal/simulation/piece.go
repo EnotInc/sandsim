@@ -31,7 +31,6 @@ const (
 	pieceAmount
 )
 
-// TODO: move to ascii package
 var pieceView = map[piece_t]string{
 	empty: " ",
 	sand:  "*",
@@ -39,13 +38,19 @@ var pieceView = map[piece_t]string{
 	solid: "#",
 }
 
-// TODO: move to ascii package
 var pieceName = map[piece_t]string{
 	empty:  "empty",
 	solid:  "solid",
 	sand:   "sand",
 	water:  "water",
 	eraser: "eraser",
+}
+
+var density = map[piece_t]int{
+	empty: 0,
+	water: 1,
+	sand:  2,
+	solid: 4,
 }
 
 // return the symbol of the piece

@@ -54,10 +54,15 @@ func (env *Environment) sim() {
 			env.fall_left(i)
 			env.fall_right(i)
 
+			env.sink_down(i)
+			env.sink_left(i)
+			env.sink_right(i)
+
 		case water:
 			env.fall_down(i)
 			env.fall_left(i)
 			env.fall_right(i)
+
 			env.slide_sideways(i)
 		}
 	}

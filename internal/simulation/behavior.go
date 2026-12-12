@@ -7,6 +7,16 @@ func (env *Environment) move(from int, to int) {
 	env.grid[from].moved = false
 }
 
+func (env *Environment) swap(from int, to int) {
+	tmp := env.grid[to]
+
+	env.grid[to] = env.grid[from]
+	env.grid[from] = tmp
+
+	env.grid[to].moved = true
+	env.grid[from].moved = false
+}
+
 func (env *Environment) fall_down(from int) {
 	to := from + env.w
 	if to >= env.size {
@@ -19,12 +29,11 @@ func (env *Environment) fall_down(from int) {
 
 	if env.grid[to].t == empty {
 		env.move(from, to)
-		return
 	}
 }
 
 func (env *Environment) fall_left(from int) {
-	to := from + env.w - 1
+	to := from + env.w + int(left)
 	if to >= env.size || to < 0 {
 		return
 	}
@@ -39,7 +48,7 @@ func (env *Environment) fall_left(from int) {
 }
 
 func (env *Environment) fall_right(from int) {
-	to := from + env.w + 1
+	to := from + env.w + int(right)
 	if (to+1) >= env.size || to < 0 {
 		return
 	}
@@ -78,5 +87,50 @@ func (env *Environment) slide_sideways(from int) {
 	if env.grid[to].t == empty {
 		env.move(from, to)
 		env.grid[to].dir = pfrom.dir
+	}
+}
+
+func (env *Environment) sink_down(from int) {
+	to := from + env.w
+	if to >= env.size {
+		return
+	}
+
+	if env.grid[to].moved {
+		return
+	}
+
+	if density[env.grid[to].t] <= density[env.grid[from].t] {
+		env.swap(from, to)
+	}
+}
+
+func (env *Environment) sink_left(from int) {
+	to := from + env.w + int(left)
+	if to >= env.size || to < 0 {
+		return
+	}
+
+	if env.grid[to].moved {
+		return
+	}
+
+	if (to+1)%env.w != 0 && density[env.grid[to].t] <= density[env.grid[from].t] {
+		env.swap(from, to)
+	}
+}
+
+func (env *Environment) sink_right(from int) {
+	to := from + env.w + int(right)
+	if (to+1) >= env.size || to < 0 {
+		return
+	}
+
+	if env.grid[to].moved {
+		return
+	}
+
+	if to%env.w != 0 && density[env.grid[to].t] <= density[env.grid[from].t] {
+		env.swap(from, to)
 	}
 }
