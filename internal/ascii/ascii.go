@@ -16,4 +16,11 @@ const (
 
 	DisnableMouse = "\033[?1002l"
 	DisnableSGR   = "\033[?1006l"
+
+	SaveCursor    = "\033[s"
+	RestoreCursor = "\033[u"
+)
+
+const (
+	Eraser = "\uf12d"
 )

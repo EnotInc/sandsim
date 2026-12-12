@@ -3,6 +3,8 @@ package simulation
 import (
 	"fmt"
 	"os"
+
+	"github.com/enotinc/sandsim/internal/particle"
 )
 
 func (env *Environment) beginReadInput() {
@@ -21,18 +23,22 @@ func (env *Environment) readInput(buffer []byte) {
 	input := buffer[:n]
 
 	if n == 1 {
+		env.mu.Lock()
 		switch input[0] {
 		case 'q':
 			env.quit <- true
-		case '\t':
-			env.mu.Lock()
-			env.nextPiece()
-			env.mu.Unlock()
+		case '1':
+			env.spawn_t = particle.Sand
+		case '2':
+			env.spawn_t = particle.Water
+		case '3':
+			env.spawn_t = particle.Solid
+		case '4':
+			env.spawn_t = particle.Eraser
 		case 'c':
-			env.mu.Lock()
 			env.fillEmpty()
-			env.mu.Unlock()
 		}
+		env.mu.Unlock()
 
 		return
 	}
@@ -57,7 +63,7 @@ func (env *Environment) readInput(buffer []byte) {
 		env.mu.Lock()
 		switch releaseChar {
 		case 'm':
-			env.spawn = NotFill
+			env.spawn = particle.NotFill
 		default:
 			env.spawn = x + y*env.w
 		}

@@ -6,6 +6,7 @@ import (
 	"sync"
 
 	"github.com/enotinc/sandsim/internal/ascii"
+	"github.com/enotinc/sandsim/internal/particle"
 	"golang.org/x/term"
 )
 
@@ -14,7 +15,7 @@ type Environment struct {
 	w, h int
 	size int
 
-	grid []piece
+	grid []particle.Particle
 
 	// additional terminal data
 	state *term.State
@@ -22,7 +23,7 @@ type Environment struct {
 
 	// absolute position. Used to spawn a new piece on it
 	spawn   int
-	spawn_t piece_t
+	spawn_t particle.Type
 
 	// simulation update rate
 	rate int
@@ -78,8 +79,8 @@ func Init() *Environment {
 		// later this could be moved to some sort of config
 		rate: 15,
 
-		spawn:   NotFill,
-		spawn_t: sand,
+		spawn:   particle.NotFill,
+		spawn_t: particle.Sand,
 
 		quit: make(chan bool),
 	}
@@ -93,10 +94,10 @@ func Init() *Environment {
 
 func (env *Environment) fillEmpty() {
 	size := env.w * env.h
-	_empty := make([]piece, size)
+	_empty := make([]particle.Particle, size)
 	for i := range size {
-		_empty[i].t = empty
-		_empty[i].dir = none
+		_empty[i].Type = particle.Empty
+		_empty[i].Dir = particle.Left
 	}
 
 	env.grid = _empty

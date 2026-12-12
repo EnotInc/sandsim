@@ -1,10 +1,12 @@
 package simulation
 
+import "github.com/enotinc/sandsim/internal/particle"
+
 func (env *Environment) move(from int, to int) {
-	env.grid[to].t = env.grid[from].t
-	env.grid[to].moved = true
-	env.grid[from].t = empty
-	env.grid[from].moved = false
+	env.grid[to].Type = env.grid[from].Type
+	env.grid[to].Moved = true
+	env.grid[from].Type = particle.Empty
+	env.grid[from].Moved = false
 }
 
 func (env *Environment) swap(from int, to int) {
@@ -13,8 +15,8 @@ func (env *Environment) swap(from int, to int) {
 	env.grid[to] = env.grid[from]
 	env.grid[from] = tmp
 
-	env.grid[to].moved = true
-	env.grid[from].moved = false
+	env.grid[to].Moved = true
+	env.grid[from].Moved = false
 }
 
 func (env *Environment) fall_down(from int) {
@@ -23,70 +25,70 @@ func (env *Environment) fall_down(from int) {
 		return
 	}
 
-	if env.grid[to].moved {
+	if env.grid[to].Moved {
 		return
 	}
 
-	if env.grid[to].t == empty {
+	if env.grid[to].Type == particle.Empty {
 		env.move(from, to)
 	}
 }
 
 func (env *Environment) fall_left(from int) {
-	to := from + env.w + int(left)
+	to := from + env.w + int(particle.Left)
 	if to >= env.size || to < 0 {
 		return
 	}
 
-	if env.grid[to].moved {
+	if env.grid[to].Moved {
 		return
 	}
 
-	if (to+1)%env.w != 0 && env.grid[to].t == empty {
+	if (to+1)%env.w != 0 && env.grid[to].Type == particle.Empty {
 		env.move(from, to)
 	}
 }
 
 func (env *Environment) fall_right(from int) {
-	to := from + env.w + int(right)
+	to := from + env.w + int(particle.Right)
 	if (to+1) >= env.size || to < 0 {
 		return
 	}
 
-	if env.grid[to].moved {
+	if env.grid[to].Moved {
 		return
 	}
 
-	if to%env.w != 0 && env.grid[to].t == empty {
+	if to%env.w != 0 && env.grid[to].Type == particle.Empty {
 		env.move(from, to)
 	}
 }
 
 func (env *Environment) slide_sideways(from int) {
 	pfrom := env.grid[from]
-	if pfrom.dir == none {
-		pfrom.dir = left
+	if pfrom.Dir == particle.None {
+		pfrom.Dir = particle.Left
 	}
 
-	to := from + int(pfrom.dir)
+	to := from + int(pfrom.Dir)
 
 	if (to >= env.size || to < 0) ||
-		(pfrom.dir == left && (to+1)%env.w == 0) ||
-		(pfrom.dir == right && to%env.w == 0) ||
-		(env.grid[to].t != empty) {
+		(pfrom.Dir == particle.Left && (to+1)%env.w == 0) ||
+		(pfrom.Dir == particle.Right && to%env.w == 0) ||
+		(env.grid[to].Type != particle.Empty) {
 
 		// changing direction if we colided with something
-		pfrom.dir *= -1
-		to = from + int(pfrom.dir)
+		pfrom.Dir *= -1
+		to = from + int(pfrom.Dir)
 	}
 
-	if env.grid[to].moved {
+	if env.grid[to].Moved {
 		return
 	}
 
-	if env.grid[to].t == empty {
+	if env.grid[to].Type == particle.Empty {
 		env.move(from, to)
-		env.grid[to].dir = pfrom.dir
+		env.grid[to].Dir = pfrom.Dir
 	}
 }
 
@@ -96,41 +98,41 @@ func (env *Environment) sink_down(from int) {
 		return
 	}
 
-	if env.grid[to].moved {
+	if env.grid[to].Moved {
 		return
 	}
 
-	if density[env.grid[to].t] <= density[env.grid[from].t] {
+	if particle.Density[env.grid[to].Type] <= particle.Density[env.grid[from].Type] {
 		env.swap(from, to)
 	}
 }
 
 func (env *Environment) sink_left(from int) {
-	to := from + env.w + int(left)
+	to := from + env.w + int(particle.Left)
 	if to >= env.size || to < 0 {
 		return
 	}
 
-	if env.grid[to].moved {
+	if env.grid[to].Moved {
 		return
 	}
 
-	if (to+1)%env.w != 0 && density[env.grid[to].t] <= density[env.grid[from].t] {
+	if (to+1)%env.w != 0 && particle.Density[env.grid[to].Type] <= particle.Density[env.grid[from].Type] {
 		env.swap(from, to)
 	}
 }
 
 func (env *Environment) sink_right(from int) {
-	to := from + env.w + int(right)
+	to := from + env.w + int(particle.Right)
 	if (to+1) >= env.size || to < 0 {
 		return
 	}
 
-	if env.grid[to].moved {
+	if env.grid[to].Moved {
 		return
 	}
 
-	if to%env.w != 0 && density[env.grid[to].t] <= density[env.grid[from].t] {
+	if to%env.w != 0 && particle.Density[env.grid[to].Type] <= particle.Density[env.grid[from].Type] {
 		env.swap(from, to)
 	}
 }

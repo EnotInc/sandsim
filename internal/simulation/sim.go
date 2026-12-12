@@ -2,6 +2,8 @@ package simulation
 
 import (
 	"time"
+
+	"github.com/enotinc/sandsim/internal/particle"
 )
 
 func (env *Environment) beginSim() {
@@ -15,14 +17,14 @@ func (env *Environment) beginSim() {
 	}
 }
 
-func (env *Environment) spawn_piece() {
-	if env.spawn != NotFill {
+func (env *Environment) spawn_particle() {
+	if env.spawn != particle.NotFill {
 		switch env.spawn_t {
-		case eraser:
-			env.grid[env.spawn].t = empty
+		case particle.Eraser:
+			env.grid[env.spawn].Type = particle.Empty
 		default:
-			if env.grid[env.spawn].t == empty {
-				env.grid[env.spawn].t = env.spawn_t
+			if env.grid[env.spawn].Type == particle.Empty {
+				env.grid[env.spawn].Type = env.spawn_t
 			}
 		}
 	}
@@ -31,25 +33,25 @@ func (env *Environment) spawn_piece() {
 
 func (env *Environment) reset_grid() {
 	for i := range env.grid {
-		env.grid[i].moved = false
-		if env.grid[i].t != water {
-			env.grid[i].dir = none
+		env.grid[i].Moved = false
+		if env.grid[i].Type != particle.Water {
+			env.grid[i].Dir = particle.None
 		}
 	}
 }
 
 func (env *Environment) sim() {
-	env.spawn_piece()
+	env.spawn_particle()
 
 	for i := env.size - 1; i >= 0; i -= 1 {
 		p := env.grid[i]
 
-		if p.moved {
+		if p.Moved {
 			continue
 		}
 
-		switch p.t {
-		case sand:
+		switch p.Type {
+		case particle.Sand:
 			env.fall_down(i)
 			env.fall_left(i)
 			env.fall_right(i)
@@ -58,7 +60,7 @@ func (env *Environment) sim() {
 			env.sink_left(i)
 			env.sink_right(i)
 
-		case water:
+		case particle.Water:
 			env.fall_down(i)
 			env.fall_left(i)
 			env.fall_right(i)

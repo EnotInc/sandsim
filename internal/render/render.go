@@ -2,6 +2,7 @@ package render
 
 import (
 	"bytes"
+	"fmt"
 
 	"github.com/enotinc/sandsim/internal/ascii"
 )
@@ -17,24 +18,12 @@ func Render(line string) string {
 			pos += 1
 		}
 
-		paint(&out, line[start:pos])
+		color := ascii.ViewToColor[line[start]]
+		chunk := fmt.Sprintf("%s%s%s", color, line[start:pos], ascii.Clear)
+		out.WriteString(chunk)
 	}
 
 	out.WriteString("\n\r")
 
 	return out.String()
-}
-
-func paint(out *bytes.Buffer, line string) {
-	switch line[0] {
-	case '*':
-		out.WriteString(ascii.Yellow)
-	case '#':
-		out.WriteString(ascii.Black)
-	case '@':
-		out.WriteString(ascii.Blue)
-	}
-
-	out.WriteString(line)
-	out.WriteString(ascii.Clear)
 }

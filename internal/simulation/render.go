@@ -3,10 +3,10 @@ package simulation
 import (
 	"bytes"
 	"fmt"
-	"strings"
 	"time"
 
 	"github.com/enotinc/sandsim/internal/ascii"
+	"github.com/enotinc/sandsim/internal/particle"
 	"github.com/enotinc/sandsim/internal/render"
 )
 
@@ -24,7 +24,7 @@ func (env *Environment) render() {
 	output.WriteString(ascii.Reset)
 
 	env.mu.Lock()
-	clone := make([]piece, env.w*env.h)
+	clone := make([]particle.Particle, env.w*env.h)
 	copy(clone, env.grid)
 	env.mu.Unlock()
 
@@ -32,7 +32,7 @@ func (env *Environment) render() {
 	var line bytes.Buffer
 
 	for i, p := range clone {
-		line.WriteString(p.t.Show())
+		line.WriteString(ascii.ParticleView[p.Type])
 
 		if (i+1)%env.w == 0 {
 			lines = append(lines, line.String())
@@ -44,15 +44,8 @@ func (env *Environment) render() {
 		output.WriteString(render.Render(l))
 	}
 
-	output.WriteString(env.bar())
+	statusBar := render.RenderStatusBar(env.w, ascii.ParticleName[env.spawn_t])
+	output.WriteString(statusBar)
 	fmt.Print(output.String())
-}
 
-func (env *Environment) bar() string {
-	info := fmt.Sprintf("===== [c] clear ===== [q] quit ===== [TAB] - change type [%s] ", env.spawn_t.String())
-	controls := ""
-
-	border := strings.Repeat("=", max(env.w-len(info)-len(controls), 0))
-
-	return fmt.Sprintf("%s%s%s", info, controls, border)
 }
